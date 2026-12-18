@@ -6,10 +6,6 @@
   --text: #f1f5f9;
   --muted: #94a3b8;
   --danger: #ef4444;
-  --snake: #4ade80;
-  --snake-head: #86efac;
-  --food: #f97316;
-  --grid-line: rgba(148, 163, 184, 0.12);
 }
 
 * {
@@ -51,34 +47,84 @@ h1 {
 
 .stats {
   display: flex;
-  gap: 16px;
+  gap: 14px;
 }
 
 .stat {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   color: var(--muted);
+  text-align: right;
 }
 
 .stat span {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--text);
-  text-align: right;
 }
 
-.controls-panel {
+.game-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--panel);
   border-radius: 12px;
-  padding: 12px 14px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.88);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  z-index: 5;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-content {
+  text-align: center;
+  padding: 24px 20px;
+  width: min(320px, 92%);
+}
+
+.overlay-content h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+
+.overlay-content p {
+  color: var(--muted);
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.overlay-content.settings .hint {
+  font-size: 0.8rem;
+  margin-bottom: 14px;
 }
 
 .field-row {
   display: flex;
   gap: 12px;
+  margin-bottom: 14px;
+  text-align: left;
 }
 
 .field-row label {
@@ -95,7 +141,7 @@ input[type="number"] {
   border: 1px solid #334155;
   border-radius: 8px;
   color: var(--text);
-  padding: 8px 10px;
+  padding: 10px 10px;
   font-size: 1rem;
   width: 100%;
 }
@@ -108,6 +154,7 @@ input[type="number"]:focus {
 .btn-row {
   display: flex;
   gap: 8px;
+  margin-bottom: 8px;
 }
 
 button {
@@ -136,59 +183,16 @@ button.primary:hover {
   background: var(--accent-dim);
 }
 
-.hint {
-  font-size: 0.75rem;
+button.linkish {
+  background: transparent;
   color: var(--muted);
-  line-height: 1.4;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 8px;
 }
 
-.game-wrapper {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--panel);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 8px;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.82);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(4px);
-}
-
-.overlay.hidden {
-  display: none;
-}
-
-.overlay-content {
-  text-align: center;
-  padding: 24px;
-}
-
-.overlay-content h2 {
-  font-size: 1.6rem;
-  margin-bottom: 8px;
-}
-
-.overlay-content p {
-  color: var(--muted);
-  margin-bottom: 16px;
-  font-size: 0.95rem;
+button.linkish:hover {
+  color: var(--text);
 }
 
 .mobile-pad {

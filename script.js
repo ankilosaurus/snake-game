@@ -2,19 +2,27 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const scoreEl = document.getElementById('score');
+  const levelEl = document.getElementById('level');
   const highScoreEl = document.getElementById('highScore');
   const overlay = document.getElementById('overlay');
   const overlayTitle = document.getElementById('overlayTitle');
   const overlayMsg = document.getElementById('overlayMsg');
   const overlayBtn = document.getElementById('overlayBtn');
-  const startBtn = document.getElementById('startBtn');
-  const resetSizeBtn = document.getElementById('resetSizeBtn');
+  const settingsOverlay = document.getElementById('settingsOverlay');
   const gridWidthInput = document.getElementById('gridWidth');
   const gridHeightInput = document.getElementById('gridHeight');
-  const controlsPanel = document.getElementById('controlsPanel');
+  const autoSizeBtn = document.getElementById('autoSizeBtn');
+  const confirmStartBtn = document.getElementById('confirmStartBtn');
+  const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
   const gameWrapper = document.getElementById('gameWrapper');
 
   const HIGH_SCORE_KEY = 'snake-high-score';
+
+  // Speed: level 1 is intentionally slow; each level steps up clearly
+  const BASE_SPEED_MS = 260;   // level 1
+  const SPEED_STEP_MS = 28;    // subtract per level
+  const MIN_SPEED_MS = 70;
+  const FOOD_PER_LEVEL = 5;    // clear level-up every 5 foods
 
   let gridW = 20;
   let gridH = 20;
@@ -24,13 +32,17 @@
   let nextDirection = { x: 1, y: 0 };
   let food = { x: 0, y: 0 };
   let score = 0;
+  let level = 1;
+  let foodsEaten = 0;
   let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || '0', 10);
   let gameLoop = null;
   let isRunning = false;
-  let isPaused = false;
-  let speed = 120; // ms per tick
 
   highScoreEl.textContent = highScore;
+
+  function speedForLevel(lv) {
+    return Math.max(MIN_SPEED_MS, BASE_SPEED_MS - (lv - 1) * SPEED_STEP_MS);
+  }
 
   function computeDefaultGrid() {
     const wrapper = gameWrapper.getBoundingClientRect();
@@ -44,7 +56,6 @@
     cols = Math.max(10, Math.min(36, cols));
     rows = Math.max(10, Math.min(36, rows));
 
-    // Prefer a slightly wider board on landscape phones / desktop
     if (availableW / availableH > 1.2) {
       cols = Math.min(40, cols + 2);
     }
@@ -52,12 +63,10 @@
     return { w: cols, h: rows };
   }
 
-  function applyAutoSize() {
+  function applyAutoSizeToInputs() {
     const { w, h } = computeDefaultGrid();
     gridWidthInput.value = w;
     gridHeightInput.value = h;
-    gridW = w;
-    gridH = h;
   }
 
   function resizeCanvas() {
@@ -95,8 +104,10 @@
     direction = { x: 1, y: 0 };
     nextDirection = { x: 1, y: 0 };
     score = 0;
+    level = 1;
+    foodsEaten = 0;
     scoreEl.textContent = score;
-    speed = 120;
+    levelEl.textContent = level;
     randomFood();
   }
 
@@ -105,7 +116,7 @@
     const py = y * cellSize;
     const pad = Math.max(1, cellSize * 0.08);
     ctx.fillStyle = color;
-    if (radius > 0 && cellSize > 12) {
+    if (radius > 0 && cellSize > 12 && ctx.roundRect) {
       const r = Math.min(radius, (cellSize - pad * 2) / 2);
       ctx.beginPath();
       ctx.roundRect(px + pad, py + pad, cellSize - pad * 2, cellSize - pad * 2, r);
@@ -116,11 +127,9 @@
   }
 
   function draw() {
-    // Background
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle grid
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.lineWidth = 1;
     for (let x = 0; x <= gridW; x++) {
@@ -136,19 +145,21 @@
       ctx.stroke();
     }
 
-    // Food
     drawCell(food.x, food.y, '#f97316', cellSize * 0.35);
 
-    // Snake
     snake.forEach((seg, i) => {
       const isHead = i === 0;
-      const color = isHead ? '#86efac' : '#4ade80';
-      drawCell(seg.x, seg.y, color, isHead ? cellSize * 0.3 : cellSize * 0.2);
+      drawCell(seg.x, seg.y, isHead ? '#86efac' : '#4ade80', isHead ? cellSize * 0.3 : cellSize * 0.2);
     });
   }
 
+  function restartLoop() {
+    if (gameLoop) clearInterval(gameLoop);
+    gameLoop = setInterval(tick, speedForLevel(level));
+  }
+
   function tick() {
-    if (!isRunning || isPaused) return;
+    if (!isRunning) return;
 
     direction = { ...nextDirection };
     const head = snake[0];
@@ -157,7 +168,6 @@
       y: head.y + direction.y
     };
 
-    // Wall collision
     if (
       newHead.x < 0 || newHead.x >= gridW ||
       newHead.y < 0 || newHead.y >= gridH
@@ -166,7 +176,6 @@
       return;
     }
 
-    // Self collision
     if (snake.some(s => s.x === newHead.x && s.y === newHead.y)) {
       endGame();
       return;
@@ -176,16 +185,23 @@
 
     if (newHead.x === food.x && newHead.y === food.y) {
       score += 10;
+      foodsEaten += 1;
       scoreEl.textContent = score;
+
       if (score > highScore) {
         highScore = score;
         highScoreEl.textContent = highScore;
         localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
       }
-      // Speed up slightly
-      speed = Math.max(55, speed - 2);
-      clearInterval(gameLoop);
-      gameLoop = setInterval(tick, speed);
+
+      // Clear level-up: every FOOD_PER_LEVEL foods → level +1, speed steps up
+      const newLevel = Math.floor(foodsEaten / FOOD_PER_LEVEL) + 1;
+      if (newLevel > level) {
+        level = newLevel;
+        levelEl.textContent = level;
+        restartLoop();
+      }
+
       randomFood();
     } else {
       snake.pop();
@@ -194,23 +210,34 @@
     draw();
   }
 
+  function openSettings() {
+    applyAutoSizeToInputs();
+    overlay.classList.add('hidden');
+    settingsOverlay.classList.remove('hidden');
+  }
+
+  function closeSettings() {
+    settingsOverlay.classList.add('hidden');
+    if (!isRunning) {
+      overlay.classList.remove('hidden');
+    }
+  }
+
   function startGame() {
     gridW = Math.max(8, Math.min(40, parseInt(gridWidthInput.value, 10) || 20));
     gridH = Math.max(8, Math.min(40, parseInt(gridHeightInput.value, 10) || 20));
     gridWidthInput.value = gridW;
     gridHeightInput.value = gridH;
 
+    settingsOverlay.classList.add('hidden');
+    overlay.classList.add('hidden');
+
     resizeCanvas();
     resetGame();
     draw();
 
     isRunning = true;
-    isPaused = false;
-    overlay.classList.add('hidden');
-    controlsPanel.style.opacity = '0.55';
-
-    if (gameLoop) clearInterval(gameLoop);
-    gameLoop = setInterval(tick, speed);
+    restartLoop();
   }
 
   function endGame() {
@@ -219,15 +246,15 @@
       clearInterval(gameLoop);
       gameLoop = null;
     }
-    controlsPanel.style.opacity = '1';
     overlayTitle.textContent = 'Game Over';
-    overlayMsg.textContent = `Score: ${score}` + (score >= highScore && score > 0 ? ' — New best!' : '');
+    overlayMsg.textContent =
+      `Score: ${score} · Level ${level}` +
+      (score >= highScore && score > 0 ? ' — New best!' : '');
     overlayBtn.textContent = 'Play Again';
     overlay.classList.remove('hidden');
   }
 
   function setDirection(dx, dy) {
-    // Prevent 180° turns
     if (dx === -direction.x && dy === -direction.y) return;
     nextDirection = { x: dx, y: dy };
   }
@@ -238,17 +265,24 @@
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(key)) {
       e.preventDefault();
     }
-    if (!isRunning && (key === 'enter' || key === ' ')) {
-      startGame();
+
+    if (!isRunning && !settingsOverlay.classList.contains('hidden')) {
+      if (key === 'enter') startGame();
       return;
     }
+
+    if (!isRunning && (key === 'enter' || key === ' ')) {
+      openSettings();
+      return;
+    }
+
     if (key === 'arrowup' || key === 'w') setDirection(0, -1);
     else if (key === 'arrowdown' || key === 's') setDirection(0, 1);
     else if (key === 'arrowleft' || key === 'a') setDirection(-1, 0);
     else if (key === 'arrowright' || key === 'd') setDirection(1, 0);
   });
 
-  // Touch swipe
+  // Touch swipe on canvas
   let touchStartX = 0;
   let touchStartY = 0;
   canvas.addEventListener('touchstart', (e) => {
@@ -264,14 +298,10 @@
     const absX = Math.abs(dx);
     const absY = Math.abs(dy);
     if (Math.max(absX, absY) < 24) return;
-    if (absX > absY) {
-      setDirection(dx > 0 ? 1 : -1, 0);
-    } else {
-      setDirection(0, dy > 0 ? 1 : -1);
-    }
+    if (absX > absY) setDirection(dx > 0 ? 1 : -1, 0);
+    else setDirection(0, dy > 0 ? 1 : -1);
   }, { passive: true });
 
-  // On-screen pad
   document.getElementById('mobilePad').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-dir]');
     if (!btn) return;
@@ -282,31 +312,29 @@
     else if (dir === 'right') setDirection(1, 0);
   });
 
-  startBtn.addEventListener('click', startGame);
-  overlayBtn.addEventListener('click', startGame);
-  resetSizeBtn.addEventListener('click', () => {
-    applyAutoSize();
-    if (!isRunning) {
-      resizeCanvas();
-      resetGame();
-      draw();
-    }
-  });
+  overlayBtn.addEventListener('click', openSettings);
+  autoSizeBtn.addEventListener('click', applyAutoSizeToInputs);
+  confirmStartBtn.addEventListener('click', startGame);
+  cancelSettingsBtn.addEventListener('click', closeSettings);
 
   window.addEventListener('resize', () => {
     if (isRunning) {
       resizeCanvas();
       draw();
     } else {
-      applyAutoSize();
+      const { w, h } = computeDefaultGrid();
+      gridW = w;
+      gridH = h;
       resizeCanvas();
       resetGame();
       draw();
     }
   });
 
-  // Init
-  applyAutoSize();
+  // Init: auto grid for idle preview board
+  const def = computeDefaultGrid();
+  gridW = def.w;
+  gridH = def.h;
   resizeCanvas();
   resetGame();
   draw();

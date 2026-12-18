@@ -12,46 +12,54 @@
       <h1>Snake</h1>
       <div class="stats">
         <div class="stat">Score <span id="score">0</span></div>
+        <div class="stat">Level <span id="level">1</span></div>
         <div class="stat">Best <span id="highScore">0</span></div>
       </div>
     </header>
 
-    <div class="controls-panel" id="controlsPanel">
-      <div class="field-row">
-        <label>
-          Grid Width
-          <input type="number" id="gridWidth" min="8" max="40" value="20" />
-        </label>
-        <label>
-          Grid Height
-          <input type="number" id="gridHeight" min="8" max="40" value="20" />
-        </label>
-      </div>
-      <div class="btn-row">
-        <button id="startBtn" class="primary">Start Game</button>
-        <button id="resetSizeBtn">Auto Size</button>
-      </div>
-      <p class="hint">Use arrow keys / WASD or swipe on mobile. Avoid walls &amp; yourself.</p>
-    </div>
-
     <div class="game-wrapper" id="gameWrapper">
       <canvas id="gameCanvas"></canvas>
+
+      <!-- Start / Game Over overlay -->
       <div class="overlay" id="overlay">
         <div class="overlay-content">
-          <h2 id="overlayTitle">Ready?</h2>
-          <p id="overlayMsg">Set your grid size and press Start</p>
-          <button id="overlayBtn" class="primary">Start</button>
+          <h2 id="overlayTitle">Snake</h2>
+          <p id="overlayMsg">Eat food. Don't hit walls or yourself.</p>
+          <button id="overlayBtn" class="primary">Start Game</button>
+        </div>
+      </div>
+
+      <!-- Settings prompt (shown when starting) -->
+      <div class="overlay hidden" id="settingsOverlay">
+        <div class="overlay-content settings">
+          <h2>New Game</h2>
+          <p class="hint">Grid defaults to fit your screen. Change if you want.</p>
+          <div class="field-row">
+            <label>
+              Width
+              <input type="number" id="gridWidth" min="8" max="40" value="20" />
+            </label>
+            <label>
+              Height
+              <input type="number" id="gridHeight" min="8" max="40" value="20" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="autoSizeBtn" type="button">Auto Size</button>
+            <button id="confirmStartBtn" class="primary" type="button">Play</button>
+          </div>
+          <button id="cancelSettingsBtn" class="linkish" type="button">Cancel</button>
         </div>
       </div>
     </div>
 
     <div class="mobile-pad" id="mobilePad">
-      <button data-dir="up">▲</button>
+      <button data-dir="up" type="button">▲</button>
       <div class="mid">
-        <button data-dir="left">◀</button>
-        <button data-dir="right">▶</button>
+        <button data-dir="left" type="button">◀</button>
+        <button data-dir="right" type="button">▶</button>
       </div>
-      <button data-dir="down">▼</button>
+      <button data-dir="down" type="button">▼</button>
     </div>
   </div>
 

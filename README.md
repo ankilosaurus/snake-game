@@ -1,27 +1,23 @@
 # Snake Game
 
-A classic Snake game with a customizable grid size that defaults to a comfortable fit for your screen.
+Classic Snake with a clean UI, auto-sized grid, and clear level-based speed.
 
 ## Features
 
-- **Responsive grid** — default width × height is calculated from the available screen space
-- **Custom size** — set grid width and height (8–40) before starting
-- **Keyboard** — Arrow keys or WASD
-- **Touch / mobile** — swipe on the board or use the on-screen D-pad
-- **Score + high score** — high score saved in localStorage
-- **Speed increases** as you eat more food
+- **Clean main screen** — no settings clutter; size is chosen when you start
+- **Auto size by default** — grid fits the screen; optional width × height (8–40)
+- **Slow start, clear levels** — level 1 is relaxed; every 5 foods → Level +1 and a noticeable speed step
+- **Keyboard** — Arrow keys / WASD
+- **Mobile** — swipe or on-screen D-pad
+- **Score, level, high score** (high score in localStorage)
 
 ## Play
 
-Open the deployed site or run locally by serving the folder (any static server).
+Deployed on Vercel from this repo, or locally:
 
 ```bash
 npx serve .
 ```
-
-## Deploy
-
-This is a static site. Connect the repo to [Vercel](https://vercel.com) for one-click deploys.
 
 ## Controls
 
@@ -31,5 +27,5 @@ This is a static site. Connect the repo to [Vercel](https://vercel.com) for one-
 | ↓ / S | Down |
 | ← / A | Left |
 | → / D | Right |
-| Enter / Space | Start / Restart |
+| Enter / Space | Open start settings / confirm |
 | Swipe | Change direction (mobile) |
