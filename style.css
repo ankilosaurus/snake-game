@@ -2,7 +2,6 @@
   --bg: #0b1220;
   --panel: #152238;
   --accent: #34d399;
-  --accent-dim: #10b981;
   --text: #f8fafc;
   --muted: #94a3b8;
   --pad: #1e3a5f;
@@ -39,21 +38,28 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 h1 {
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .stats {
   display: flex;
-  gap: 14px;
+  gap: 12px;
 }
 
 .stat {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted);
   text-align: right;
   text-transform: uppercase;
@@ -62,11 +68,26 @@ h1 {
 
 .stat span {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--text);
   letter-spacing: 0;
   text-transform: none;
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #1e3a5f;
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.icon-btn.hidden {
+  display: none;
 }
 
 .game-wrapper {
@@ -93,12 +114,13 @@ canvas {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(11, 18, 32, 0.9);
+  background: rgba(11, 18, 32, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(6px);
   z-index: 5;
+  overflow-y: auto;
 }
 
 .overlay.hidden {
@@ -107,51 +129,50 @@ canvas {
 
 .overlay-content {
   text-align: center;
-  padding: 24px 20px;
-  width: min(340px, 92%);
+  padding: 22px 18px;
+  width: min(340px, 94%);
 }
 
 .mascot {
-  font-size: 3rem;
+  font-size: 2.8rem;
   line-height: 1;
   margin-bottom: 8px;
-  filter: drop-shadow(0 6px 12px rgba(52, 211, 153, 0.35));
 }
 
 .overlay-content h2 {
-  font-size: 1.7rem;
+  font-size: 1.55rem;
   margin-bottom: 8px;
 }
 
-.overlay-content p {
+.overlay-content p,
+.hint {
   color: var(--muted);
-  margin-bottom: 18px;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.overlay-content.settings .hint {
-  font-size: 0.8rem;
   margin-bottom: 14px;
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
 
 .field-row {
   display: flex;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 10px;
   text-align: left;
 }
 
-.field-row label {
+.field-row label,
+.block-label {
   flex: 1;
   font-size: 0.8rem;
   color: var(--muted);
   display: flex;
   flex-direction: column;
   gap: 4px;
+  text-align: left;
+  margin-bottom: 10px;
 }
 
-input[type="number"] {
+input[type="number"],
+select {
   background: #0b1220;
   border: 1px solid #334155;
   border-radius: 10px;
@@ -161,16 +182,42 @@ input[type="number"] {
   width: 100%;
 }
 
-input[type="number"]:focus {
+select {
+  cursor: pointer;
+}
+
+input:focus,
+select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 8px 0 14px;
+  text-align: left;
+}
+
+.check-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
 
 .btn-row {
   display: flex;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-top: 4px;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 button {
@@ -182,37 +229,37 @@ button {
   cursor: pointer;
   background: #243b5a;
   color: var(--text);
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+button.full {
+  width: 100%;
+  margin-bottom: 10px;
 }
 
 button:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 button.primary {
   background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
   color: #052e16;
   flex: 1;
-  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
 }
 
-button.primary:hover {
-  filter: brightness(1.05);
-}
-
-button.linkish {
-  background: transparent;
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 0.85rem;
-  padding: 8px;
-}
-
-/* ---- Intuitive cross D-pad ---- */
 .mobile-pad {
   display: none;
   justify-content: center;
   padding: 4px 0 10px;
+}
+
+.mobile-pad.hidden-pad {
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .dpad {
@@ -239,15 +286,15 @@ button.linkish {
 .dpad .dir:active,
 .dpad .dir.pressed {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #0f2440, 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 0 #0f2440;
   background: linear-gradient(180deg, var(--pad-active) 0%, #059669 100%);
   color: #052e16;
 }
 
-.dpad .up    { top: 0; left: 56px; border-radius: 16px 16px 12px 12px; }
-.dpad .down  { bottom: 0; left: 56px; border-radius: 12px 12px 16px 16px; }
-.dpad .left  { top: 56px; left: 0; border-radius: 16px 12px 12px 16px; }
-.dpad .right { top: 56px; right: 0; border-radius: 12px 16px 16px 12px; }
+.dpad .up    { top: 0; left: 56px; }
+.dpad .down  { bottom: 0; left: 56px; }
+.dpad .left  { top: 56px; left: 0; }
+.dpad .right { top: 56px; right: 0; }
 
 .dpad-center {
   position: absolute;
@@ -257,7 +304,6 @@ button.linkish {
   height: 48px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #3b5f8a, #1a3355);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
 
@@ -265,13 +311,6 @@ button.linkish {
   .mobile-pad {
     display: flex;
   }
-
-  .app {
-    padding: 8px;
-    gap: 8px;
-  }
-
-  h1 {
-    font-size: 1.2rem;
-  }
+  .app { padding: 8px; gap: 8px; }
+  h1 { font-size: 1.15rem; }
 }

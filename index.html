@@ -10,44 +10,95 @@
   <div class="app">
     <header>
       <h1>🐍 Snake</h1>
-      <div class="stats">
-        <div class="stat">Score <span id="score">0</span></div>
-        <div class="stat">Level <span id="level">1</span></div>
-        <div class="stat">Best <span id="highScore">0</span></div>
+      <div class="header-right">
+        <div class="stats">
+          <div class="stat">Score <span id="score">0</span></div>
+          <div class="stat">Level <span id="level">1</span></div>
+          <div class="stat">Best <span id="highScore">0</span></div>
+        </div>
+        <button id="pauseBtn" class="icon-btn hidden" type="button" aria-label="Pause">⏸</button>
       </div>
     </header>
 
     <div class="game-wrapper" id="gameWrapper">
       <canvas id="gameCanvas"></canvas>
 
+      <!-- Title / Game Over -->
       <div class="overlay" id="overlay">
         <div class="overlay-content">
           <div class="mascot" aria-hidden="true">🐍</div>
           <h2 id="overlayTitle">Snake</h2>
           <p id="overlayMsg">Eat the apples. Don't hit walls or yourself!</p>
-          <button id="overlayBtn" class="primary">Start Game</button>
+          <button id="overlayBtn" class="primary" type="button">Start Game</button>
         </div>
       </div>
 
+      <!-- New game setup -->
       <div class="overlay hidden" id="settingsOverlay">
         <div class="overlay-content settings">
           <h2>New Game</h2>
-          <p class="hint">Grid fits your screen by default. Change if you like.</p>
+          <p class="hint">Grid fits your screen by default.</p>
           <div class="field-row">
-            <label>
-              Width
+            <label>Width
               <input type="number" id="gridWidth" min="8" max="40" value="20" />
             </label>
-            <label>
-              Height
+            <label>Height
               <input type="number" id="gridHeight" min="8" max="40" value="20" />
             </label>
           </div>
+          <button id="autoSizeBtn" type="button" class="full">Auto Size</button>
+
+          <label class="block-label">Controls
+            <select id="controlMode">
+              <option value="buttons">Buttons / Swipe / Keyboard</option>
+              <option value="tilt">Tilt (Gyroscope)</option>
+              <option value="both">Both</option>
+            </select>
+          </label>
+
+          <label class="check-label">
+            <input type="checkbox" id="soundEnabled" checked />
+            Sound (uses device volume)
+          </label>
+
           <div class="btn-row">
-            <button id="autoSizeBtn" type="button">Auto Size</button>
+            <button id="cancelSettingsBtn" type="button">Cancel</button>
             <button id="confirmStartBtn" class="primary" type="button">Play</button>
           </div>
-          <button id="cancelSettingsBtn" class="linkish" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Pause menu -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="overlay-content settings">
+          <h2>Paused</h2>
+          <div class="btn-stack">
+            <button id="resumeBtn" class="primary" type="button">Resume</button>
+            <button id="pauseSettingsBtn" type="button">Settings</button>
+            <button id="quitBtn" type="button">Quit to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-game settings (from pause) -->
+      <div class="overlay hidden" id="midSettingsOverlay">
+        <div class="overlay-content settings">
+          <h2>Settings</h2>
+          <label class="block-label">Controls
+            <select id="midControlMode">
+              <option value="buttons">Buttons / Swipe / Keyboard</option>
+              <option value="tilt">Tilt (Gyroscope)</option>
+              <option value="both">Both</option>
+            </select>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="midSoundEnabled" checked />
+            Sound (uses device volume)
+          </label>
+          <div class="btn-row">
+            <button id="midSettingsBack" type="button">Back</button>
+            <button id="midSettingsSave" class="primary" type="button">Save</button>
+          </div>
         </div>
       </div>
     </div>
