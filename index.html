@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snake Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Snake</h1>
+      <div class="stats">
+        <div class="stat">Score <span id="score">0</span></div>
+        <div class="stat">Best <span id="highScore">0</span></div>
+      </div>
+    </header>
+
+    <div class="controls-panel" id="controlsPanel">
+      <div class="field-row">
+        <label>
+          Grid Width
+          <input type="number" id="gridWidth" min="8" max="40" value="20" />
+        </label>
+        <label>
+          Grid Height
+          <input type="number" id="gridHeight" min="8" max="40" value="20" />
+        </label>
+      </div>
+      <div class="btn-row">
+        <button id="startBtn" class="primary">Start Game</button>
+        <button id="resetSizeBtn">Auto Size</button>
+      </div>
+      <p class="hint">Use arrow keys / WASD or swipe on mobile. Avoid walls &amp; yourself.</p>
+    </div>
+
+    <div class="game-wrapper" id="gameWrapper">
+      <canvas id="gameCanvas"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlay-content">
+          <h2 id="overlayTitle">Ready?</h2>
+          <p id="overlayMsg">Set your grid size and press Start</p>
+          <button id="overlayBtn" class="primary">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-pad" id="mobilePad">
+      <button data-dir="up">▲</button>
+      <div class="mid">
+        <button data-dir="left">◀</button>
+        <button data-dir="right">▶</button>
+      </div>
+      <button data-dir="down">▼</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
