@@ -1,11 +1,12 @@
 :root {
-  --bg: #0f172a;
-  --panel: #1e293b;
-  --accent: #22c55e;
-  --accent-dim: #16a34a;
-  --text: #f1f5f9;
+  --bg: #0b1220;
+  --panel: #152238;
+  --accent: #34d399;
+  --accent-dim: #10b981;
+  --text: #f8fafc;
   --muted: #94a3b8;
-  --danger: #ef4444;
+  --pad: #1e3a5f;
+  --pad-active: #34d399;
 }
 
 * {
@@ -13,12 +14,13 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 html, body {
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+  background: radial-gradient(120% 80% at 50% 0%, #152238 0%, var(--bg) 55%);
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -40,8 +42,8 @@ header {
 }
 
 h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.45rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
@@ -51,16 +53,20 @@ h1 {
 }
 
 .stat {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--muted);
   text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .stat span {
   display: block;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
   color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .game-wrapper {
@@ -70,26 +76,28 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--panel);
-  border-radius: 12px;
+  background: linear-gradient(180deg, #1a2d4a 0%, #122033 100%);
+  border-radius: 16px;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12),
+              0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 canvas {
   display: block;
   max-width: 100%;
   max-height: 100%;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(11, 18, 32, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
   z-index: 5;
 }
 
@@ -100,19 +108,26 @@ canvas {
 .overlay-content {
   text-align: center;
   padding: 24px 20px;
-  width: min(320px, 92%);
+  width: min(340px, 92%);
+}
+
+.mascot {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 6px 12px rgba(52, 211, 153, 0.35));
 }
 
 .overlay-content h2 {
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   margin-bottom: 8px;
 }
 
 .overlay-content p {
   color: var(--muted);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   font-size: 0.95rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .overlay-content.settings .hint {
@@ -137,11 +152,11 @@ canvas {
 }
 
 input[type="number"] {
-  background: var(--bg);
+  background: #0b1220;
   border: 1px solid #334155;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text);
-  padding: 10px 10px;
+  padding: 10px;
   font-size: 1rem;
   width: 100%;
 }
@@ -149,6 +164,7 @@ input[type="number"] {
 input[type="number"]:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
 }
 
 .btn-row {
@@ -159,28 +175,29 @@ input[type="number"]:focus {
 
 button {
   border: none;
-  border-radius: 8px;
-  padding: 10px 16px;
+  border-radius: 12px;
+  padding: 12px 16px;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  background: #334155;
+  background: #243b5a;
   color: var(--text);
-  transition: background 0.15s, transform 0.1s;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
 button:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 button.primary {
-  background: var(--accent);
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
   color: #052e16;
   flex: 1;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
 }
 
 button.primary:hover {
-  background: var(--accent-dim);
+  filter: brightness(1.05);
 }
 
 button.linkish {
@@ -191,33 +208,57 @@ button.linkish {
   padding: 8px;
 }
 
-button.linkish:hover {
-  color: var(--text);
-}
-
+/* ---- Intuitive cross D-pad ---- */
 .mobile-pad {
   display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 8px;
+  justify-content: center;
+  padding: 4px 0 10px;
 }
 
-.mobile-pad .mid {
-  display: flex;
-  gap: 48px;
+.dpad {
+  position: relative;
+  width: 168px;
+  height: 168px;
 }
 
-.mobile-pad button {
+.dpad .dir {
+  position: absolute;
   width: 56px;
-  height: 48px;
-  font-size: 1.2rem;
-  background: var(--panel);
-  border: 1px solid #334155;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2a4a73 0%, var(--pad) 100%);
+  color: #e2e8f0;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 #0f2440, 0 8px 16px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
-.mobile-pad button:active {
-  background: #334155;
+.dpad .dir:active,
+.dpad .dir.pressed {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0f2440, 0 2px 8px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(180deg, var(--pad-active) 0%, #059669 100%);
+  color: #052e16;
+}
+
+.dpad .up    { top: 0; left: 56px; border-radius: 16px 16px 12px 12px; }
+.dpad .down  { bottom: 0; left: 56px; border-radius: 12px 12px 16px 16px; }
+.dpad .left  { top: 56px; left: 0; border-radius: 16px 12px 12px 16px; }
+.dpad .right { top: 56px; right: 0; border-radius: 12px 16px 16px 12px; }
+
+.dpad-center {
+  position: absolute;
+  top: 60px;
+  left: 60px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3b5f8a, #1a3355);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 
 @media (max-width: 600px), (pointer: coarse) {
@@ -231,6 +272,6 @@ button.linkish:hover {
   }
 
   h1 {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
   }
 }

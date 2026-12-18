@@ -9,7 +9,7 @@
 <body>
   <div class="app">
     <header>
-      <h1>Snake</h1>
+      <h1>🐍 Snake</h1>
       <div class="stats">
         <div class="stat">Score <span id="score">0</span></div>
         <div class="stat">Level <span id="level">1</span></div>
@@ -20,20 +20,19 @@
     <div class="game-wrapper" id="gameWrapper">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- Start / Game Over overlay -->
       <div class="overlay" id="overlay">
         <div class="overlay-content">
+          <div class="mascot" aria-hidden="true">🐍</div>
           <h2 id="overlayTitle">Snake</h2>
-          <p id="overlayMsg">Eat food. Don't hit walls or yourself.</p>
+          <p id="overlayMsg">Eat the apples. Don't hit walls or yourself!</p>
           <button id="overlayBtn" class="primary">Start Game</button>
         </div>
       </div>
 
-      <!-- Settings prompt (shown when starting) -->
       <div class="overlay hidden" id="settingsOverlay">
         <div class="overlay-content settings">
           <h2>New Game</h2>
-          <p class="hint">Grid defaults to fit your screen. Change if you want.</p>
+          <p class="hint">Grid fits your screen by default. Change if you like.</p>
           <div class="field-row">
             <label>
               Width
@@ -54,12 +53,13 @@
     </div>
 
     <div class="mobile-pad" id="mobilePad">
-      <button data-dir="up" type="button">▲</button>
-      <div class="mid">
-        <button data-dir="left" type="button">◀</button>
-        <button data-dir="right" type="button">▶</button>
+      <div class="dpad">
+        <button class="dir up" data-dir="up" type="button" aria-label="Up">▲</button>
+        <button class="dir left" data-dir="left" type="button" aria-label="Left">◀</button>
+        <button class="dir right" data-dir="right" type="button" aria-label="Right">▶</button>
+        <button class="dir down" data-dir="down" type="button" aria-label="Down">▼</button>
+        <div class="dpad-center" aria-hidden="true"></div>
       </div>
-      <button data-dir="down" type="button">▼</button>
     </div>
   </div>
 
