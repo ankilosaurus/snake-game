@@ -39,6 +39,167 @@
 
   highScoreEl.textContent = highScore;
 
+  // -------- Audio (Web Audio API — no external files) --------
+  let audioCtx = null;
+  let musicNodes = null; // { master, stops[] }
+  let musicPlaying = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, start, dur, type, gainValue, dest) {
+    const ctxA = audioCtx;
+    if (!ctxA) return null;
+    const osc = ctxA.createOscillator();
+    const g = ctxA.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(gainValue, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(g);
+    g.connect(dest || ctxA.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+    return osc;
+  }
+
+  /** Cute bite / chime when apple is eaten */
+  function playEatSound() {
+    const ctxA = ensureAudio();
+    if (!ctxA) return;
+    const t = ctxA.currentTime;
+    const master = ctxA.createGain();
+    master.gain.value = 0.22;
+    master.connect(ctxA.destination);
+
+    // soft ascending blip — cheerful, not harsh
+    playTone(523.25, t, 0.09, 'sine', 0.9, master);       // C5
+    playTone(659.25, t + 0.06, 0.1, 'sine', 0.75, master); // E5
+    playTone(783.99, t + 0.12, 0.14, 'triangle', 0.55, master); // G5
+
+    // tiny sparkle
+    playTone(1046.5, t + 0.14, 0.12, 'sine', 0.25, master);
+  }
+
+  /** Soft looping bed while game is in progress */
+  function startMusic() {
+    const ctxA = ensureAudio();
+    if (!ctxA || musicPlaying) return;
+
+    stopMusic();
+
+    const master = ctxA.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ctxA.destination);
+    // gentle fade in
+    master.gain.exponentialRampToValueAtTime(0.07, ctxA.currentTime + 1.2);
+
+    const stops = [];
+
+    // Warm pad (two slow sines)
+    function addPad(freq, detune, gain) {
+      const osc = ctxA.createOscillator();
+      const g = ctxA.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      g.gain.value = gain;
+      osc.connect(g);
+      g.connect(master);
+      osc.start();
+      stops.push(() => {
+        try {
+          g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.4);
+          osc.stop(ctxA.currentTime + 0.5);
+        } catch (_) {}
+      });
+    }
+
+    // C major-ish soft chord bed
+    addPad(130.81, 0, 0.35);   // C3
+    addPad(164.81, 4, 0.22);   // E3
+    addPad(196.0, -3, 0.2);    // G3
+    addPad(261.63, 0, 0.12);   // C4
+
+    // Gentle pluck arpeggio loop
+    const melody = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63]; // C E G C G E
+    const noteLen = 0.55;
+    const loopLen = melody.length * noteLen;
+    let arpTimer = null;
+
+    function scheduleArp(offset) {
+      const base = ctxA.currentTime + offset;
+      melody.forEach((freq, i) => {
+        const start = base + i * noteLen;
+        const osc = ctxA.createOscillator();
+        const g = ctxA.createGain();
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1200;
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.45, start + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + noteLen * 0.9);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(start + noteLen);
+      });
+    }
+
+    scheduleArp(0);
+    scheduleArp(loopLen);
+    arpTimer = setInterval(() => {
+      if (!musicPlaying) return;
+      scheduleArp(0.05);
+    }, loopLen * 1000);
+
+    stops.push(() => {
+      if (arpTimer) clearInterval(arpTimer);
+    });
+    stops.push(() => {
+      try {
+        master.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + 0.5);
+      } catch (_) {}
+    });
+
+    musicNodes = { master, stops };
+    musicPlaying = true;
+  }
+
+  function stopMusic() {
+    if (!musicPlaying && !musicNodes) return;
+    musicPlaying = false;
+    if (musicNodes && musicNodes.stops) {
+      musicNodes.stops.forEach((fn) => fn());
+    }
+    musicNodes = null;
+  }
+
+  function playGameOverSound() {
+    const ctxA = ensureAudio();
+    if (!ctxA) return;
+    const t = ctxA.currentTime;
+    const master = ctxA.createGain();
+    master.gain.value = 0.15;
+    master.connect(ctxA.destination);
+    playTone(392.0, t, 0.15, 'sine', 0.7, master);
+    playTone(311.13, t + 0.12, 0.18, 'sine', 0.55, master);
+    playTone(246.94, t + 0.26, 0.28, 'triangle', 0.4, master);
+  }
+
   function speedForLevel(lv) {
     return Math.max(MIN_SPEED_MS, BASE_SPEED_MS - (lv - 1) * SPEED_STEP_MS);
   }
@@ -67,7 +228,6 @@
     const maxW = wrapper.width - 8;
     const maxH = wrapper.height - 8;
     cellSize = Math.max(10, Math.floor(Math.min(maxW / gridW, maxH / gridH)));
-    // crisp on retina
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(gridW * cellSize * dpr);
     canvas.height = Math.floor(gridH * cellSize * dpr);
@@ -131,7 +291,6 @@
     const s = cellSize - pad * 2;
     const r = s * 0.35;
 
-    // soft shadow
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     drawRoundRect(px + 1, py + 2, s, s, r);
     ctx.fill();
@@ -148,7 +307,6 @@
     drawRoundRect(px, py, s, s, r);
     ctx.fill();
 
-    // shiny highlight
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
     drawRoundRect(px + s * 0.15, py + s * 0.12, s * 0.55, s * 0.28, r * 0.5);
     ctx.fill();
@@ -158,13 +316,11 @@
     const { cx, cy } = cellCenter(x, y);
     const r = cellSize * 0.42;
 
-    // shadow
     ctx.beginPath();
     ctx.fillStyle = 'rgba(0,0,0,0.2)';
     ctx.arc(cx + 1, cy + 2, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // head base
     const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
     grad.addColorStop(0, '#bbf7d0');
     grad.addColorStop(0.55, '#4ade80');
@@ -174,12 +330,10 @@
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // face orientation
     let fx = dir.x;
     let fy = dir.y;
     if (fx === 0 && fy === 0) fx = 1;
 
-    // cheeks
     ctx.fillStyle = 'rgba(251, 146, 160, 0.45)';
     const cheekOff = r * 0.42;
     const sideX = -fy;
@@ -189,7 +343,6 @@
     ctx.arc(cx - sideX * cheekOff, cy - sideY * cheekOff, r * 0.16, 0, Math.PI * 2);
     ctx.fill();
 
-    // eyes (white)
     const eyeDist = r * 0.32;
     const eyeForward = r * 0.22;
     const eyeR = Math.max(2.5, r * 0.2);
@@ -204,7 +357,6 @@
     ctx.arc(ex2, ey2, eyeR, 0, Math.PI * 2);
     ctx.fill();
 
-    // pupils look slightly forward
     const pupilR = eyeR * 0.55;
     const look = eyeR * 0.25;
     ctx.fillStyle = '#0f172a';
@@ -213,38 +365,35 @@
     ctx.arc(ex2 + fx * look, ey2 + fy * look, pupilR, 0, Math.PI * 2);
     ctx.fill();
 
-    // eye sparkle
     ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(ex1 - eyeR * 0.25, ey1 - eyeR * 0.25, pupilR * 0.35, 0, Math.PI * 2);
     ctx.arc(ex2 - eyeR * 0.25, ey2 - eyeR * 0.25, pupilR * 0.35, 0, Math.PI * 2);
     ctx.fill();
 
-    // cute smile
     ctx.strokeStyle = '#166534';
     ctx.lineWidth = Math.max(1.5, r * 0.08);
     ctx.lineCap = 'round';
     const mouthF = r * 0.38;
     const mx = cx + fx * mouthF;
     const my = cy + fy * mouthF;
-    ctx.beginPath();
+    const smile = r * 0.18;
     if (Math.abs(fx) > Math.abs(fy)) {
-      // horizontal facing
-      const smile = r * 0.18;
-      ctx.arc(mx, my, smile, fx > 0 ? 0.2 : Math.PI - 0.2, fx > 0 ? Math.PI - 0.2 : Math.PI + Math.PI - 0.2, false);
-      // simpler smile curve
       ctx.beginPath();
       ctx.moveTo(mx - sideY * smile, my - sideX * smile * 0.1);
-      ctx.quadraticCurveTo(mx + fx * smile * 0.3, my + fy * smile * 0.3 + Math.abs(fx) * smile * 0.5, mx + sideY * smile, my + sideX * smile * 0.1);
+      ctx.quadraticCurveTo(
+        mx + fx * smile * 0.3,
+        my + fy * smile * 0.3 + Math.abs(fx) * smile * 0.5,
+        mx + sideY * smile,
+        my + sideX * smile * 0.1
+      );
     } else {
-      const smile = r * 0.18;
       ctx.beginPath();
       ctx.moveTo(mx - smile, my);
       ctx.quadraticCurveTo(mx, my + (fy > 0 ? smile * 0.7 : -smile * 0.15), mx + smile, my);
     }
     ctx.stroke();
 
-    // little tongue flicker (occasional)
     if (Math.sin(animPhase * 3) > 0.65) {
       ctx.strokeStyle = '#fb7185';
       ctx.lineWidth = Math.max(1.2, r * 0.07);
@@ -253,7 +402,6 @@
       ctx.beginPath();
       ctx.moveTo(cx + fx * (r * 0.45), cy + fy * (r * 0.45));
       ctx.lineTo(tx, ty);
-      // fork
       ctx.lineTo(tx + fx * r * 0.12 + sideX * r * 0.1, ty + fy * r * 0.12 + sideY * r * 0.1);
       ctx.moveTo(tx, ty);
       ctx.lineTo(tx + fx * r * 0.12 - sideX * r * 0.1, ty + fy * r * 0.12 - sideY * r * 0.1);
@@ -267,13 +415,11 @@
     const bob = Math.sin(animPhase * 2) * cellSize * 0.03;
     const ay = cy + bob;
 
-    // shadow
     ctx.beginPath();
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.ellipse(cx, cy + r * 0.75, r * 0.7, r * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // apple body
     const grad = ctx.createRadialGradient(cx - r * 0.3, ay - r * 0.3, r * 0.1, cx, ay, r);
     grad.addColorStop(0, '#fb923c');
     grad.addColorStop(0.5, '#f97316');
@@ -283,13 +429,11 @@
     ctx.arc(cx, ay, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // shine
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.beginPath();
     ctx.ellipse(cx - r * 0.25, ay - r * 0.25, r * 0.22, r * 0.14, -0.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // stem
     ctx.strokeStyle = '#78350f';
     ctx.lineWidth = Math.max(1.5, cellSize * 0.06);
     ctx.lineCap = 'round';
@@ -298,7 +442,6 @@
     ctx.quadraticCurveTo(cx + r * 0.15, ay - r * 1.05, cx + r * 0.05, ay - r * 1.15);
     ctx.stroke();
 
-    // leaf
     ctx.fillStyle = '#4ade80';
     ctx.beginPath();
     ctx.ellipse(cx + r * 0.28, ay - r * 0.95, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2);
@@ -306,14 +449,12 @@
   }
 
   function draw() {
-    // soft board background
     const bg = ctx.createLinearGradient(0, 0, 0, gridH * cellSize);
     bg.addColorStop(0, '#0f1c2e');
     bg.addColorStop(1, '#0a1524');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, gridW * cellSize, gridH * cellSize);
 
-    // checkerboard
     for (let y = 0; y < gridH; y++) {
       for (let x = 0; x < gridW; x++) {
         if ((x + y) % 2 === 0) {
@@ -325,12 +466,10 @@
 
     drawApple(food.x, food.y);
 
-    // body from tail to near head
     for (let i = snake.length - 1; i >= 1; i--) {
       drawBodySegment(snake[i].x, snake[i].y, i === 1);
     }
 
-    // cute head on top
     if (snake.length) {
       drawCuteHead(snake[0].x, snake[0].y, direction);
     }
@@ -366,6 +505,7 @@
       score += 10;
       foodsEaten += 1;
       scoreEl.textContent = score;
+      playEatSound();
 
       if (score > highScore) {
         highScore = score;
@@ -389,7 +529,6 @@
     draw();
   }
 
-  // idle animation when not running
   let idleTimer = null;
   function startIdleAnim() {
     stopIdleAnim();
@@ -405,6 +544,7 @@
   }
 
   function openSettings() {
+    ensureAudio();
     applyAutoSizeToInputs();
     overlay.classList.add('hidden');
     settingsOverlay.classList.remove('hidden');
@@ -416,6 +556,7 @@
   }
 
   function startGame() {
+    ensureAudio();
     gridW = Math.max(8, Math.min(40, parseInt(gridWidthInput.value, 10) || 20));
     gridH = Math.max(8, Math.min(40, parseInt(gridHeightInput.value, 10) || 20));
     gridWidthInput.value = gridW;
@@ -431,6 +572,7 @@
 
     isRunning = true;
     restartLoop();
+    startMusic();
   }
 
   function endGame() {
@@ -439,6 +581,8 @@
       clearInterval(gameLoop);
       gameLoop = null;
     }
+    stopMusic();
+    playGameOverSound();
     overlayTitle.textContent = 'Game Over';
     overlayMsg.textContent =
       `Score: ${score} · Level ${level}` +
@@ -472,7 +616,6 @@
     else if (key === 'arrowright' || key === 'd') setDirection(1, 0);
   });
 
-  // Swipe
   let touchStartX = 0;
   let touchStartY = 0;
   canvas.addEventListener('touchstart', (e) => {
@@ -492,7 +635,6 @@
     else setDirection(0, dy > 0 ? 1 : -1);
   }, { passive: true });
 
-  // D-pad: pointer events for snappy press feedback
   const dpad = document.getElementById('mobilePad');
   function bindDirButton(btn) {
     const dir = btn.dataset.dir;
@@ -517,6 +659,11 @@
   autoSizeBtn.addEventListener('click', applyAutoSizeToInputs);
   confirmStartBtn.addEventListener('click', startGame);
   cancelSettingsBtn.addEventListener('click', closeSettings);
+
+  // Unlock audio on first user gesture (browser autoplay policy)
+  ['pointerdown', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => ensureAudio(), { once: true, passive: true });
+  });
 
   window.addEventListener('resize', () => {
     if (isRunning) {
